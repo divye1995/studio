@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ChefHat, Sparkles, UtensilsCrossed, Trash2 } from "lucide-react";
+import { ChefHat, Sparkles, UtensilsCrossed, Trash2, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
@@ -23,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { generateRecipeAction, filterIngredientsAction } from "@/app/actions";
 import type { SavedRecipe, CategorizedIngredients, GeneratedRecipe } from "@/lib/types";
 import RecipeCard from "@/components/recipe-card";
+import ChatInterface from "@/components/chat-interface";
 
 const formSchema = z.object({
   ingredients: z.string().min(3, {
@@ -36,6 +38,10 @@ export default function Home() {
   const [currentRecipe, setCurrentRecipe] = useState<GeneratedRecipe | null>(null);
   const [categorizedIngredients, setCategorizedIngredients] = useState<CategorizedIngredients | null>(null);
   const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatContextRecipes, setChatContextRecipes] = useState<SavedRecipe[]>([]);
+
 
   useEffect(() => {
     try {
@@ -102,6 +108,22 @@ export default function Home() {
       });
     }
   };
+  
+  const handleChat = (recipe?: SavedRecipe) => {
+    if (recipe) {
+      setChatContextRecipes([recipe]);
+    } else {
+      setChatContextRecipes(filteredRecipes);
+    }
+    setIsChatOpen(true);
+  };
+
+  const filteredRecipes = useMemo(() => {
+    return savedRecipes.filter(recipe =>
+      recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      recipe.ingredients.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [savedRecipes, searchQuery]);
 
   return (
     <div className="min-h-screen">
@@ -193,14 +215,44 @@ export default function Home() {
           <>
             <Separator className="my-12" />
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-headline text-center mb-8">Your Saved Recipes</h2>
-              <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
-                {savedRecipes.map((recipe) => (
-                  <RecipeCard key={recipe.id} recipe={recipe} onDelete={deleteRecipe} />
-                ))}
+              <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+                <h2 className="text-3xl font-bold font-headline text-center">Your Saved Recipes</h2>
+                <div className="relative w-full sm:w-64">
+                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    placeholder="Search recipes..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
               </div>
+
+              {filteredRecipes.length > 0 ? (
+                <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2">
+                  {filteredRecipes.map((recipe) => (
+                    <RecipeCard key={recipe.id} recipe={recipe} onDelete={deleteRecipe} onChat={handleChat} />
+                  ))}
+                </div>
+              ) : (
+                <Alert className="text-center">
+                  <Search className="h-4 w-4" />
+                  <AlertTitle>No Recipes Found</AlertTitle>
+                  <AlertDescription>
+                    Your search for "{searchQuery}" didn't return any results. Try a different search term.
+                  </AlertDescription>
+                </Alert>
+              )}
             </div>
           </>
+        )}
+
+        {isChatOpen && (
+          <ChatInterface 
+            isOpen={isChatOpen} 
+            onOpenChange={setIsChatOpen} 
+            recipes={chatContextRecipes} 
+          />
         )}
       </main>
     </div>

@@ -17,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SavedRecipe, GeneratedRecipe, CategorizedIngredients } from "@/lib/types";
-import { Save, Trash2, Info, CheckCircle, HelpCircle } from "lucide-react";
+import { Save, Trash2, Info, CheckCircle, HelpCircle, MessageCircle } from "lucide-react";
 import React from 'react';
 
 interface RecipeCardProps {
@@ -25,9 +25,10 @@ interface RecipeCardProps {
   categorizedIngredients?: CategorizedIngredients | null;
   onSave?: () => void;
   onDelete?: (id: string) => void;
+  onChat?: (recipe: SavedRecipe) => void;
 }
 
-const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, categorizedIngredients, onSave, onDelete }) => {
+const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, categorizedIngredients, onSave, onDelete, onChat }) => {
   const isSaved = 'id' in recipe;
 
   const renderIngredients = () => {
@@ -107,8 +108,13 @@ const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, categorizedIngredients,
       </CardContent>
       <CardFooter>
         <div className="flex justify-end w-full gap-2">
-          {onSave && !isSaved && (
+           {onSave && !isSaved && (
             <Button onClick={onSave}><Save className="mr-2" /> Save Recipe</Button>
+          )}
+          {onChat && isSaved && (
+            <Button variant="outline" onClick={() => onChat(recipe)}>
+              <MessageCircle className="mr-2" /> Chat
+            </Button>
           )}
           {onDelete && isSaved && (
             <Button variant="destructive" onClick={() => onDelete(recipe.id)}>

@@ -32,6 +32,7 @@ const ingredientImportanceTool = ai.defineTool({
   description: 'Decides whether an ingredient is critical or optional for a recipe.',
   inputSchema: z.object({
     ingredientList: z.string().describe('A comma separated list of ingredients'),
+    recipeTitle: z.string().describe('The title of the recipe'),
   }),
   outputSchema: z.object({
     criticalIngredients: z.string().describe('A comma separated list of ingredients that are critical and must be included in the recipe'),
@@ -39,9 +40,13 @@ const ingredientImportanceTool = ai.defineTool({
   }),
 },
 async (input) => {
-  // Placeholder implementation - replace with actual logic
+  // This is a simplified implementation. A real-world scenario might involve more complex logic.
+  const allIngredients = input.ingredientList.split(',').map(s => s.trim());
+  
+  // For this example, we'll just assume all are critical.
+  // A more advanced version could call another LLM or use a database.
   return {
-    criticalIngredients: input.ingredientList,
+    criticalIngredients: allIngredients.join(', '),
     optionalIngredients: '',
   };
 });
@@ -57,9 +62,9 @@ const prompt = ai.definePrompt({
   tools: [ingredientImportanceTool],
   prompt: `You are a world-class chef specializing in creating recipes based on available ingredients.
 
-  The user will provide a list of ingredients. Use the ingredientImportanceTool to determine which ingredients are critical and which are optional.
-
-  Based on the ingredients provided, generate a delicious and easy-to-follow recipe.
+  The user will provide a list of ingredients.
+  
+  Based on the ingredients provided, generate a delicious and easy-to-follow recipe. Use the ingredientImportanceTool to determine which ingredients are critical and which are optional for the recipe you just came up with.
 
   Ingredients: {{{ingredients}}}
 
