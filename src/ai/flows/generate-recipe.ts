@@ -62,7 +62,6 @@ const prompt = ai.definePrompt({
   Based on the ingredients provided, generate a delicious and easy-to-follow recipe.
 
   Ingredients: {{{ingredients}}}
-  Tool Ingredients: {{await tools.ingredientImportanceTool ingredients=ingredients}}
 
   Format the output as follows:
 
